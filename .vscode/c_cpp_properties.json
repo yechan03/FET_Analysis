@@ -1,0 +1,29 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "ADuCM3029",
+      "compilerPath": "C:/Keil_v5/ARM/ARMCLANG/bin/armclang.exe",
+      "compilerArgs": [
+        "--target=arm-arm-none-eabi",
+        "-mcpu=cortex-m3",
+        "-mthumb"
+      ],
+      "intelliSenseMode": "windows-clang-arm",
+      "cStandard": "gnu11",
+      "defines": [
+        "__MICROLIB",
+        "CHIPSEL_594X",
+        "ADI_DEBUG",
+        "__ADUCM3029__"
+      ],
+      "includePath": [
+        "${workspaceFolder}",
+        "${workspaceFolder}/lib",
+        "${env:LOCALAPPDATA}/Arm/Packs/AnalogDevices/ADuCM302x_DFP/3.2.0/Include",
+        "${env:LOCALAPPDATA}/Arm/Packs/AnalogDevices/ADuCM302x_DFP/3.2.0/Include/config",
+        "${env:LOCALAPPDATA}/Arm/Packs/ARM/CMSIS/6.4.0/CMSIS/Core/Include"
+      ]
+    }
+  ]
+}

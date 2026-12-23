@@ -1,0 +1,58 @@
+import matplotlib.pyplot as m
+from matplotlib.patches import Rectangle,Circle
+from matplotlib.backends.backend_pdf import PdfPages
+m.rcParams.update({'font.family':'Malgun Gothic','axes.unicode_minus':False,'pdf.fonttype':42})
+k='#17324b';b='#1266b0';g='#007464';r='#b44326';w='#526782'
+pdf=PdfPages('HSDC_wiring.pdf')
+def txt(x,y,s,c=k,z=13,align='left',bold=False):
+ a.text(x,y,s,ha=align,va='center',fontsize=z,color=c,weight='bold' if bold else 'normal')
+def wire(pts,c=k):
+ a.plot(*zip(*pts),lw=2.2,color=c)
+def dot(x,y,c):a.add_patch(Circle((x,y),.075,color=c,zorder=4))
+def box(x,y,l,h):a.add_patch(Rectangle((x,y),l,h,fc='#f0f6fa',ec='#aec5d6',lw=1.2))
+def start(i,s,sub):
+ global a,f
+ f,a=m.subplots(figsize=(12,8));f.subplots_adjust(0,0,1,1);a.set_xlim(0,18);a.set_ylim(12,0);a.axis('off')
+ txt(.7,.6,'AD5941    /    HSDAC DC     •     0'+str(i),g,12,bold=True)
+ txt(.7,1.32,s,k,22,bold=True);txt(.7,2.02,sub,r,13,bold=True)
+def end(i):
+ txt(.7,11.48,'근거    AD5940/AD5941 Rev. G  pp. 43–45, 78–85     •     EVAL-AD5940ELCZ  02_050193 Rev. A  시트 3/3',w,10)
+ pdf.savefig(f);f.savefig('HSDC_'+str(i)+'.png',dpi=140);m.close(f)
+start(1,'10 kΩ으로 드레인–소스 전압 경로 확인','이번 단계만 결선   |   MOSFET과 외부 전원은 모두 분리한다. 보드는 USB로 구동한다.')
+box(.7,2.7,5.4,5.1)
+txt(1,3.15,'AD5941 내부 스위치',k,15,bold=True)
+txt(1,4,'D3 구동  +  P3 감지',b,14,bold=True)
+txt(1,4.57,'AIN2  ·  P7 7번 패드',b)
+txt(1,5.43,'LPTIA / LPPA 꺼짐',w,12)
+txt(1,6.25,'N9 감지  +  T5 → T9',g,14,bold=True)
+txt(1,6.82,'SE0  ·  초록선  /  P7 9번',g)
+txt(1,7.37,'HSTIA  1.1 V  /  RTIA 10 kΩ',w,11)
+wire([(6.1,4),(14.4,4),(14.4,4.84)],b);wire([(6.1,6.8),(14.4,6.8),(14.4,5.96)],g)
+wire([(9,4),(9,4.8)]);wire([(9,6),(9,6.8)])
+box(8.75,4.8,.5,1.2);txt(9.55,5.4,'10 kΩ',k,14,bold=True)
+for y,c in [(4,b),(6.8,g)]:dot(9,y,c)
+a.add_patch(Circle((14.4,5.4),.65,fc='white',ec=k,lw=2))
+txt(14.4,5.4,'V',k,19,'center',True)
+txt(14.4,3.5,'빨강 프로브  (+)',r,13,'center',True)
+txt(14.4,7.27,'검정 프로브  (COM)',k,12,'center',True)
+txt(15.35,5.4,'DC mV',w,12)
+txt(7,3.53,'AIN2',b,14,bold=True);txt(7,7.26,'SE0',g,14,bold=True)
+txt(.7,8.48,'멀티미터 예상값     0 → +50 → +100 → 0 mV     /     단계당 약 12초',k,16,bold=True)
+txt(.7,9.2,'10 kΩ 기준 예상 전류는 0 → 5 → 10 → 0 µA다. 실제 저항값을 쓰면 I = V / R로 비교할 수 있다.')
+txt(.7,9.84,'P7의 1번 표시에서 같은 열 네 번째가 7번이다. 보드 실크의 AIN2를 대조하고 고정된 접점을 쓴다.')
+txt(.7,10.48,'SE0는 약 1.1 V다. AGND와 단락하지 않는다. 전압계는 저항과 병렬로 연결한다.',r,13,bold=True)
+end(1)
+start(2,'HEF4007UBF NMOS 2 측정 회로안','후속 설계   |   현재 hsdc.hex는 저항 전용이다. 게이트 구동 및 전류 범위 검증 전에는 결선하지 않는다.')
+box(.7,2.8,5.6,5.25);box(12.3,2.8,5,5.25)
+txt(1,3.25,'AD5941',k,16,bold=True);txt(12.63,3.25,'HEF4007UBF',k,16,bold=True)
+for y,col,l,t in [(4.15,b,'AIN2  ·  D3 / P3','5번   Drain'),(5.38,r,'CE0  ·  빨강  /  LPPA','3번   Gate'),(7.35,g,'SE0  ·  초록  /  HSTIA','4번   Source')]:
+ txt(1,y,l,col,13,bold=True);wire([(6.3,y),(12.3,y)],col);txt(12.65,y,t,col,14,bold=True)
+wire([(6.3,6.25),(8,6.25),(8,5.38)],w);dot(8,5.38,r);txt(1,6.25,'RE0  ·  흰색  /  감지',w)
+a.add_patch(Rectangle((9,5.18),1.2,.4,fc='white',ec=r,lw=2,zorder=4));txt(9.6,4.86,'10 kΩ',r,12,'center')
+txt(9.3,3.72,'HSDAC',b,12,'center');txt(9.3,6.98,'전류 측정',g,12,'center')
+txt(.7,8.6,'CH1 +5 V → 14번 VDD      |      CH1 음극, AGND → 7번 VSS, 6번, 10번      |      CH2와 DE0 미사용',k,13,bold=True)
+txt(.7,9.28,'게이트용 LPPA와 고속 경로의 동시 동작은 미검증이다. LPTIA는 계속 꺼 두고 CE0와 RE0를 드레인에서 분리한다.',k,12)
+txt(.7,9.92,'소스 1.1 V에서 게이트 2.4 V까지는 VGS가 최대 약 1.3 V다. 앞서 추정한 문턱전압 약 1.5 V보다 낮다.',r,12,bold=True)
+txt(.7,10.55,'소스 기준 변경 또는 별도 게이트 구동이 필요하다. 실제 VGS와 VDS는 각각 3–4번과 5–4번 사이에서 확인한다.',w,12)
+end(2)
+pdf.close()
